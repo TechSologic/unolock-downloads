@@ -1,6 +1,13 @@
 # UnoLock Downloads
 
-This private repository holds versioned UnoLock installation artifacts and the files needed to verify them. Find the downloads under [GitHub Releases](https://github.com/TechSologic/unolock-downloads/releases).
+This private repository holds versioned UnoLock installation artifacts and the files needed to verify them.
+
+## Internal builds
+
+- [Portable Appliance Launcher disk-growth build](builds/launcher/per-disk-growth-20261202/RELEASE-NOTES.md) is an unsigned development ISO.
+- [Flatcar update privacy QA build](builds/flatcar/2.0.20-privacy-qa.20261203/RELEASE-NOTES.md) contains the OVA and VMDK with a checksum manifest signed by a disposable QA key.
+
+Install [Git LFS](https://git-lfs.com/) and run `git lfs pull` from the checkout to download the full images.
 
 | Download | Use |
 | --- | --- |
@@ -9,7 +16,9 @@ This private repository holds versioned UnoLock installation artifacts and the f
 | Flatcar Ignition installer | Provision a compatible Flatcar host with the release's node image. |
 | Portable Appliance Launcher ISO | Create a bootable USB for the portable VM launcher. |
 
-## Verify before installing
+## Verify signed releases
+
+Find signed releases under [GitHub Releases](https://github.com/TechSologic/unolock-downloads/releases).
 
 Download the image, checksum manifest, and signature from the same release. Obtain the release signing key or confirm its fingerprint through the relevant project documentation or a previously trusted copy.
 
