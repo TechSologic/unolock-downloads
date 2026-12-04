@@ -14,7 +14,7 @@ This private repository holds versioned UnoLock installation artifacts and the f
 Download the image, checksum manifest, and signature from the same release. Obtain the release signing key or confirm its fingerprint through the relevant project documentation or a previously trusted copy.
 
 - For the OVA, VMDK, and Ignition installer, verify `SHA256SUMS.minisig` with the trusted UnoLock appliance release key, then verify the SHA-256 entry for the exact file you downloaded. The accompanying Cosign bundle verifies the node container image by digest. [UnoLock install guide](https://docs.unolock.com/self-hosted/install.html)
-- For the portable launcher ISO, verify the detached `.iso.asc` signature against the trusted launcher OpenPGP key. Use the signed `SHA256SUMS` to verify the build information and package list. [Launcher verification guide](https://github.com/TechSologic/portable-appliance-launcher#download-and-verify-the-signed-iso)
+- For the portable launcher ISO, use GnuPG to verify both `.iso.asc` and `SHA256SUMS.asc` with the trusted launcher key. Its primary fingerprint is `EFDA60ADBAFB124952D4523A2832B3F454293693`. After confirming the fingerprint independently, follow the verification and installation instructions in the bundled source archive's README.
 
 Release notes identify the upstream source revision, supported platforms, and qualification status. Where applicable, the release also includes installation inputs, corresponding source, third-party notices, and a software bill of materials. Use the source revision identified in the release notes for the software deployed by the artifacts.
 
