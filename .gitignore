@@ -1,0 +1,3 @@
+# Intermediate release builds can contain registry caches and temporary VM state.
+/builds/.build-*/
+/builds/.signing.*/
