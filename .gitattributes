@@ -3,3 +3,5 @@
 *.vmdk filter=lfs diff=lfs merge=lfs -text
 *.qcow2 filter=lfs diff=lfs merge=lfs -text
 builds/**/*.zip filter=lfs diff=lfs merge=lfs -text
+builds/**/node-setup.html filter=lfs diff=lfs merge=lfs -text
+builds/**/node.ign filter=lfs diff=lfs merge=lfs -text
