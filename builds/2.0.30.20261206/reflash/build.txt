@@ -1,8 +1,0 @@
-Source: a6247704dc0560d8e1f8f2bd2556539486a45a74 (working tree modified)
-Distribution: trixie
-Appliance disk formats: qcow2 vmdk
-Appliance memory sizing: fixed auto
-debootstrap	1.0.141
-live-build	1:20250505+deb13u1
-squashfs-tools	1:4.6.1-1
-xorriso	1.5.6-1.2+b1
