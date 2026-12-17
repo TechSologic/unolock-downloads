@@ -1,0 +1,57 @@
+#!/bin/bash
+# Sign only the local gateway files. No publication or transparency-log uploads.
+set +x
+set -euo pipefail
+umask 077
+ulimit -c 0
+[[ $# == 2 && $2 =~ ^[0-9a-f]{64}$ && -t 0 ]] || {
+    echo 'Usage in a private terminal: bash sign-release DIRECTORY VERIFIED_MANIFEST_SHA256' >&2
+    exit 2
+}
+key=$(realpath -e "${UNOLOCK_IMAGE_SIGNING_KEY:-$HOME/.local/share/unolock/release-signing/node-image.key}")
+cosign=$(command -v cosign)
+trusted=6ce6b32bb670a157060c1f737f3241378b38ec11d77c3f407df315f6b64b2298
+cd -- "$1"
+stage=$(mktemp -d)
+trap 'unset -v passphrase; rm -rf -- "$stage"' EXIT
+fingerprint() { openssl pkey -pubin -outform DER | sha256sum | cut -d' ' -f1; }
+[[ $(fingerprint < node-image.pub) == "$trusted" ]]
+printf '%s  SHA256SUMS\n' "$2" | sha256sum --check
+files=(unolock-gateway-flatcar-amd64.{ova,qcow2,vmdk} SHA256SUMS)
+for file in "${files[@]}"; do
+    [[ -f $file && ! -L $file && ! -e $file.sigstore.json && ! -L $file.sigstore.json ]]
+    if [[ $file != SHA256SUMS ]]; then
+        awk -v file="$file" '$2 == file {found++} END {exit (found!=1)}' SHA256SUMS
+    fi
+done
+printf '%s\n' '{"mediaType":"application/vnd.dev.sigstore.signingconfig.v0.2+json","rekorTlogConfig":{},"tsaConfig":{}}' > "$stage/signing.json"
+echo "UnoLock Gateway | $(basename "$PWD") | Sign OVA, QCOW2, VMDK and SHA256SUMS"
+echo 'Local files only. Input is hidden. Keep this window open through verification.'
+while true; do
+    IFS= read -r -s -p 'Cosign passphrase > ' passphrase
+    printf '\n'
+    [[ -n $passphrase ]] || exit 1
+    if actual=$(COSIGN_PASSWORD="$passphrase" "$cosign" public-key --key "$key" | fingerprint); then
+        [[ $actual == "$trusted" ]] || { echo 'Incorrect signing identity.' >&2; exit 1; }
+        break
+    fi
+    unset -v passphrase
+    echo 'Could not unlock the key. Retry or press Ctrl+C to exit.'
+done
+echo 'Checking the approved disk bytes ...'
+sha256sum --check --strict SHA256SUMS
+for file in "${files[@]}"; do
+    COSIGN_PASSWORD="$passphrase" "$cosign" sign-blob --key "$key" \
+        --signing-config "$stage/signing.json" --bundle "$stage/$file.sigstore.json" --yes "$file"
+done
+unset -v passphrase
+for file in "${files[@]}"; do
+    "$cosign" verify-blob --key node-image.pub --insecure-ignore-tlog \
+        --bundle "$stage/$file.sigstore.json" "$file"
+done
+printf '%s  SHA256SUMS\n' "$2" | sha256sum --check
+sha256sum --check --strict SHA256SUMS
+for file in "${files[@]}"; do
+    install -m 0644 "$stage/$file.sigstore.json" "$file.sigstore.json"
+done
+echo 'Gateway signatures verified. No files uploaded.'

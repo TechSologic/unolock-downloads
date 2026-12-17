@@ -1,0 +1,107 @@
+#!/bin/bash
+# Installed by Ignition. No credentials are present in the distributed disk.
+set -euo pipefail
+umask 077
+state=/var/lib/unolock-gateway
+config=$state/connection/gateway.json
+image=$(cat /etc/unolock-gateway/image)
+options=(--pull=never --rm --user 10001:10001 --read-only --cap-drop ALL
+         --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=16m)
+unit=unolock-gateway.service
+
+case "$1" in
+    load)
+        cd /opt/unolock-gateway
+        sha256sum --check SHA256SUMS
+        docker image load --input gateway.tar
+        docker image inspect "$image" >/dev/null
+        exit ;;
+    serve)
+        exec docker run "${options[@]}" --name unolock-gateway \
+            -p 443:8443 -p 2333:2333 \
+            --mount "type=bind,src=$config,dst=/config/gateway.json,readonly" "$image" ;;
+    console) ;;
+    *) exit 2 ;;
+esac
+
+# Use a separate staging directory. Init always generates a fresh transport
+# key and token. For subsequent nodes keep the original transport key.
+configure() (
+    set -e
+    flock -n 9 || { echo 'Another console is configuring this gateway.'; exit 1; }
+    if [[ -f $config ]]; then
+        gateway=$(jq -r .gatewayHost "$state/connection/node.json")
+        count=$(jq '.nodes | length' "$config")
+        (( count < 1000 )) || { echo 'Node limit reached.'; exit 1; }
+    else
+        read -r -p 'Public gateway hostname (gateway.example.com) > ' gateway
+        count=0
+    fi
+    read -r -p 'Public node hostname (node.example.com) > ' host
+    if [[ -f $config ]] && jq -e --arg name "$host" 'any(.nodes[]; .hostname == $name)' "$config" >/dev/null; then
+        echo 'Already configured. Use show to retrieve the connection.'
+        exit 1
+    fi
+    [[ "$host" != "$gateway" ]] || { echo 'Use separate DNS names for the tunnel and node.'; exit 1; }
+    echo 'Both names must be fully qualified lowercase DNS names.'
+    read -r -p "Use $gateway for $host? Type yes to apply > " consent
+    [[ "$consent" == yes ]] || exit 0
+    staging=$(mktemp -d "$state/.new-XXXXXXXX")
+    trap 'rm -rf -- "$staging"' EXIT
+    chown 10001:10001 "$staging"
+    docker run "${options[@]}" --network none \
+        --mount "type=bind,src=$staging,dst=/config" "$image" \
+        init /config/connection "$gateway" "$host" "node-$((count+1))" >/dev/null
+    new=$staging/connection
+    if (( count == 0 )); then
+        chown root:root "$new" "$new/node.json"
+        mv -T "$new" "$state/connection"
+    else
+        jq -s '.[0].mode = "multi" | .[0].nodes += .[1].nodes | .[0]' \
+            "$config" "$new/gateway.json" > "$staging/merged"
+        chown 10001:10001 "$staging/merged"
+        mv -T "$staging/merged" "$config"
+    fi
+    systemctl restart "$unit"
+    echo 'Saved. Enter show to copy node.json on a private console.'
+) 9>"$state/lock"
+
+show_connection() {
+    read -r -p 'Node hostname > ' host
+    jq -e --arg host "$host" 'any(.nodes[]; .hostname == $host)' "$config" >/dev/null ||
+        { echo 'Unknown hostname.'; return; }
+    echo 'The node connection includes a secret. Console history or recordings may retain it.'
+    read -r -p 'On a private, unrecorded console type reveal > ' consent
+    [[ "$consent" == reveal ]] || return 0
+    jq -M --arg name "$host" --slurpfile first "$state/connection/node.json" \
+        '.nodes[] | select(.hostname == $name) | $first[0] + {hostname, service, token}' "$config"
+    read -r -t 120 -p 'Save this JSON privately as node.json. Press Enter to clear.' _ || true
+    printf '\033[2J\033[3J\033[H'
+}
+
+echo 'UnoLock Gateway | Private administrator console'
+echo 'Configure DNS and forward TCP 443 and 2333 to this VM.'
+while true; do
+    if [[ -f $config ]]; then
+        printf 'Gateway service: '
+        systemctl is-active "$unit" || true
+        jq -r '"Mode: " + .mode, (.nodes[] | "  " + .hostname)' "$config"
+        echo 'show = retrieve node.json, add = add another node and restart, status = refresh'
+    else
+        echo 'Enter setup to connect the first node.'
+    fi
+    read -r -p 'gateway > ' command
+    case "$command" in
+        setup|add)
+            if [[ "$command" == setup && -f $config || "$command" == add && ! -f $config ]]; then
+                continue
+            fi
+            # A failed staging operation must not fall through to installation.
+            set +e
+            configure
+            result=$?
+            set -e
+            if (( result != 0 )); then echo 'Setup did not complete. Check the names and service status.'; fi ;;
+        show) if [[ -f $config ]]; then show_connection; fi ;;
+    esac
+done

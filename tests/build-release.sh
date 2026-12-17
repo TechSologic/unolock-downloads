@@ -5,7 +5,7 @@ repo=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
 reflash_source=${REFLASH_SOURCE:-${LAUNCHER_SOURCE:-$repo/../reflash}}
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-export NODE_SOURCE=$work/node REFLASH_SOURCE=$work/reflash BUILD_ROOT=$work/builds
+export NODE_SOURCE=$work/node REFLASH_SOURCE=$work/reflash BUILD_ROOT=$work/builds/node
 export GNUPGHOME=$work/gnupg OVMF_VARS=$work/OVMF_VARS_4M.fd
 unset REFLASH_BUILD_DIR LAUNCHER_BUILD_DIR LAUNCHER_SOURCE SIGNING_KEY MINISIGN_SECRET_KEY MINISIGN_PUBLIC_KEY
 mkdir -p -- "$NODE_SOURCE/packaging/flatcar" "$REFLASH_SOURCE/keys" "$GNUPGHOME"

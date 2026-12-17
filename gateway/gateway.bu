@@ -1,0 +1,93 @@
+variant: flatcar
+version: 1.0.0
+storage:
+  directories:
+    - path: /var/lib/unolock-gateway
+      mode: 0700
+  files:
+    - path: /opt/bin/gateway-host
+      mode: 0755
+      contents:
+        local: gateway-host
+    - path: /etc/unolock-gateway/image
+      mode: 0644
+      contents:
+        local: image
+    - path: /opt/unolock-gateway/gateway.tar
+      mode: 0600
+      contents:
+        local: gateway.tar
+    - path: /opt/unolock-gateway/SHA256SUMS
+      mode: 0644
+      contents:
+        local: SHA256SUMS
+    - path: /etc/sysctl.d/90-unolock-gateway.conf
+      mode: 0644
+      contents:
+        inline: |
+          kernel.core_pattern = /dev/null
+systemd:
+  units:
+    - name: sshd.socket
+      mask: true
+    - name: sshd.service
+      mask: true
+    - name: swap.target
+      mask: true
+    - name: getty@tty1.service
+      mask: true
+    - name: serial-getty@ttyS0.service
+      mask: true
+    - name: docker.service
+      enabled: true
+    - name: unolock-gateway-load.service
+      contents: |
+        [Unit]
+        Description=Verify and load the offline UnoLock Gateway image
+        Requires=docker.service
+        After=docker.service
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/opt/bin/gateway-host load
+        TimeoutStartSec=infinity
+    - name: unolock-gateway.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=UnoLock Gateway
+        Requires=unolock-gateway-load.service docker.service
+        After=unolock-gateway-load.service docker.service network.target
+        ConditionPathExists=/var/lib/unolock-gateway/connection/gateway.json
+        StartLimitIntervalSec=0
+        [Service]
+        ExecStartPre=-/usr/bin/docker rm -f unolock-gateway
+        ExecStart=/opt/bin/gateway-host serve
+        ExecStop=-/usr/bin/docker stop --time 10 unolock-gateway
+        Restart=always
+        RestartSec=5
+        [Install]
+        WantedBy=multi-user.target
+    - name: unolock-gateway-console@.service
+      contents: |
+        [Unit]
+        Description=UnoLock Gateway private console on %I
+        ConditionPathExists=/dev/%I
+        Requires=unolock-gateway-load.service
+        After=unolock-gateway-load.service systemd-vconsole-setup.service
+        [Service]
+        ExecStart=/opt/bin/gateway-host console
+        StandardInput=tty
+        StandardOutput=tty
+        StandardError=tty
+        TTYPath=/dev/%I
+        TTYReset=yes
+        TTYVTDisallocate=yes
+        Restart=always
+        RestartSec=3
+        [Install]
+        WantedBy=multi-user.target
+    - name: unolock-gateway-console@tty1.service
+      enabled: true
+    - name: unolock-gateway-console@ttyS0.service
+      enabled: true

@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+root=$(realpath "$1")
+gpg=(gpg --no-options --no-autostart --homedir "$PWD/trust" --batch --no-auto-key-retrieve)
+mkdir -m 700 trust
+"${gpg[@]}" --import "$root/Flatcar_Image_Signing_Key.asc"
+fpr=$("${gpg[@]}" --with-colons --list-keys | awk -F: '$1=="pub"{nextkey=1;next} $1=="fpr"&&nextkey{print $10;nextkey=0}')
+[[ "$fpr" == F88CFEDEFF29A5B4D9523864E25D9AED0593B34A ]]
+for item in version.txt flatcar_production_virtualbox.ovf flatcar_production_virtualbox_image.vmdk.bz2 flatcar_production_qemu_image.img.bz2; do
+    "${gpg[@]}" --verify "$root/$item.sig" "$root/$item"
+done
+grep -Fx 'FLATCAR_VERSION_ID=4757.2.5' "$root/version.txt"

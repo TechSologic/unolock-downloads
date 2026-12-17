@@ -5,13 +5,13 @@ export LC_ALL=C
 usage() {
     cat <<'EOF'
 Usage: ./build-release.sh TAG FLATCAR_VERSION NODE_IMAGE IMAGE_PUBLIC_KEY IMAGE_BUNDLE [WORKER_IMAGE WORKER_BUNDLE]
-       ./build-release.sh --sign builds/TAG MANIFEST_SHA256
+       ./build-release.sh --sign builds/node/TAG MANIFEST_SHA256
 
 Use NODE_VERSION.YYYYMMDD (for example, 2.0.30.20261206) and digest-pinned image references.
-Builds OVA, VMDK and QCOW2 in builds/TAG/ and both USB downloads in builds/TAG/reflash/.
+Builds OVA, VMDK and QCOW2 in builds/node/TAG/ and both USB downloads in builds/node/TAG/reflash/.
 NODE_SOURCE and REFLASH_SOURCE override the sibling source checkout paths.
 REFLASH_BUILD_DIR reuses a local Reflash build with its original SHA256SUMS.
-OVMF_VARS selects a pristine OVMF_VARS_4M.fd. BUILD_ROOT overrides builds/.
+OVMF_VARS selects a pristine OVMF_VARS_4M.fd. BUILD_ROOT overrides builds/node/.
 Set MINISIGN_SECRET_KEY and MINISIGN_PUBLIC_KEY to sign the complete manifest.
 SIGNING_KEY selects the Reflash OpenPGP key. Existing Reflash signatures are verified.
 EOF
@@ -93,7 +93,7 @@ node=$(realpath -e -- "${NODE_SOURCE:-$repo/../unolock-federated-node-public}")
 launcher=$(realpath -e -- "${REFLASH_SOURCE:-${LAUNCHER_SOURCE:-$repo/../reflash}}")
 firmware=$(realpath -e -- "${OVMF_VARS:-/usr/share/OVMF/OVMF_VARS_4M.fd}")
 [[ -f $firmware && -s $firmware ]] || fail 'A pristine OVMF variable-store template is required.'
-out=$(realpath -m -- "${BUILD_ROOT:-$repo/builds}")
+out=$(realpath -m -- "${BUILD_ROOT:-$repo/builds/node}")
 dest=$out/$tag
 [[ ! -e $dest && ! -L $dest ]] || fail "Build already exists: $dest"
 qemu_img=${QEMU_IMG:-qemu-img}

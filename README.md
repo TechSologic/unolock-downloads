@@ -1,27 +1,29 @@
 # UnoLock Downloads
 
-**Internal build 2.0.34.20261211** contains UnoLock Federated Node 2.0.34 on Flatcar 4757.2.4 for x86-64. It is checksum-only. The first public signed release is pending. [Release notes](builds/2.0.34.20261211/RELEASE-NOTES.md) · [Checksum manifest](builds/2.0.34.20261211/SHA256SUMS)
+Browse [node builds](builds/node/) or [gateway builds](builds/gateway/).
+
+**Internal build 2.0.41.20261216** contains UnoLock Federated Node 2.0.41 on Flatcar 4757.2.5 for x86-64. The node and recovery worker images are signed. The five downloads have SHA-256 checksums. The manifest and Reflash ISO are unsigned. [Release notes](builds/node/2.0.41.20261216/RELEASE-NOTES.md) · [Checksum manifest](builds/node/2.0.41.20261216/SHA256SUMS)
 
 If you clone this private repository, run `git lfs pull` from the checkout to retrieve the binaries.
 
 ## Virtual machines
 
-Choose one image for your VM.
+Choose one image for your VM. The OVA includes both container images. The standalone VMDK, QCOW2 and USB appliance need access to Docker Hub on first boot to download them.
 
 | Installation | Download | SHA-256 | How to use it |
 | --- | --- | --- | --- |
-| VirtualBox | [OVA](builds/2.0.34.20261211/unolock-flatcar-amd64.ova) | [Checksum](builds/2.0.34.20261211/unolock-flatcar-amd64.ova.sha256) | Import the appliance with **File → Import Appliance**. |
-| EFI virtual machine | [VMDK](builds/2.0.34.20261211/unolock-flatcar-amd64.vmdk) | [Checksum](builds/2.0.34.20261211/unolock-flatcar-amd64.vmdk.sha256) | Attach the disk as the VM’s boot drive. |
-| QEMU/KVM | [QCOW2](builds/2.0.34.20261211/unolock-flatcar-amd64.qcow2) | [Checksum](builds/2.0.34.20261211/unolock-flatcar-amd64.qcow2.sha256) | Attach the disk to an EFI VM as its boot drive. |
+| VirtualBox | [OVA](builds/node/2.0.41.20261216/unolock-flatcar-amd64.ova) | [Checksum](builds/node/2.0.41.20261216/unolock-flatcar-amd64.ova.sha256) | Import the appliance with **File → Import Appliance**. |
+| EFI virtual machine | [VMDK](builds/node/2.0.41.20261216/unolock-flatcar-amd64.vmdk) | [Checksum](builds/node/2.0.41.20261216/unolock-flatcar-amd64.vmdk.sha256) | Attach the disk as the VM’s boot drive. |
+| QEMU/KVM | [QCOW2](builds/node/2.0.41.20261216/unolock-flatcar-amd64.qcow2) | [Checksum](builds/node/2.0.41.20261216/unolock-flatcar-amd64.qcow2.sha256) | Attach the disk to an EFI VM as its boot drive. |
 
 ## Portable USB installation
 
-Reflash Security Host boots the PC from one USB stick and runs the UnoLock appliance from a second drive. Download both files from the same build and verify them before preparing the drives. [Reflash downloads](builds/2.0.34.20261211/reflash) · [Reflash operator guide](https://github.com/TechSologic/reflash#quick-start)
+Reflash Security Host boots the PC from one USB stick and runs the UnoLock appliance from a second drive. Download both files from the same build and verify them before preparing the drives. [Reflash downloads](builds/node/2.0.41.20261216/reflash) · [Reflash operator guide](https://github.com/TechSologic/reflash#quick-start)
 
 | Drive | Download | SHA-256 | How to use it |
 | --- | --- | --- | --- |
-| Boot USB | [Reflash host ISO](builds/2.0.34.20261211/reflash/reflash-amd64.hybrid.iso) | [Checksum](builds/2.0.34.20261211/reflash/reflash-amd64.hybrid.iso.sha256) | Flash the ISO to a spare USB stick in direct-write (DD) mode. This erases the stick. |
-| Appliance drive | [Appliance ZIP](builds/2.0.34.20261211/reflash/unolock-flatcar-appliance-usb.zip) | [Checksum](builds/2.0.34.20261211/reflash/unolock-flatcar-appliance-usb.zip.sha256) | Extract the QCOW2, XML and firmware variables file to the root of a separate NTFS or ext4 drive. Keep their original names. |
+| Boot USB | [Reflash host ISO](builds/node/2.0.41.20261216/reflash/reflash-amd64.hybrid.iso) | [Checksum](builds/node/2.0.41.20261216/reflash/reflash-amd64.hybrid.iso.sha256) | Flash the ISO to a spare USB stick in direct-write (DD) mode. This erases the stick. |
+| Appliance drive | [Appliance ZIP](builds/node/2.0.41.20261216/reflash/unolock-flatcar-appliance-usb.zip) | [Checksum](builds/node/2.0.41.20261216/reflash/unolock-flatcar-appliance-usb.zip.sha256) | Extract the QCOW2, XML and firmware variables file to the root of a separate NTFS or ext4 drive. Keep their original names. |
 
 The ZIP sizes guest RAM automatically at boot, with a 4 GiB minimum, a 32 GiB maximum and 1 GiB reserved from available memory for the host and QEMU. [Guest RAM settings](https://github.com/TechSologic/reflash#size-guest-ram-automatically)
 

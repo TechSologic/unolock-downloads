@@ -1,6 +1,6 @@
 # Build the UnoLock downloads
 
-Run `./build-release.sh` in this repository. It writes one complete set to `builds/TAG/` and refuses to overwrite an existing version. It does not upload anything.
+Run `./build-release.sh` in this repository. It writes one complete set to `builds/node/TAG/` and refuses to overwrite an existing version. It does not upload anything.
 
 ## Inputs
 
@@ -31,7 +31,7 @@ The OVA, standalone VMDK and QCOW2 go in the version directory. The command conv
 To keep the Minisign key offline, build with the key variables unset. Transfer the complete version directory to the signing machine and take the manifest digest from the build log through a trusted channel. With both key paths set on the signing machine, run the same script there. It verifies the recorded digest and every file before adding the detached signature.
 
 ```sh
-./build-release.sh --sign "builds/$tag" "$manifest_sha256"
+./build-release.sh --sign "builds/node/$tag" "$manifest_sha256"
 ```
 
 Use `BUILD_ROOT` to change the output parent. After testing the version on its target platforms, attach the files from the version directory and `reflash/` individually to the matching GitHub draft release, using their existing filenames. The signed manifest records paths relative to the version directory.
