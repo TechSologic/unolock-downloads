@@ -1,4 +1,6 @@
-# UnoLock Gateway local build dev-20261218-4be234ea
+# UnoLock downloads 2.0.44.20261218
+
+## UnoLock Gateway 2.0.44-dev.20261218
 
 This unsigned development build uses Flatcar 4757.2.5 (amd64). Use a fresh VM for testing. The OVA, VMDK and QCOW2 contain the same preloaded gateway. Use EFI with 4 GiB of RAM. The private console prompts for setup on first boot.
 
