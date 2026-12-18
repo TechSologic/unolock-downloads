@@ -1,0 +1,5 @@
+LOCAL DEVELOPMENT ONLY - unsigned
+Flatcar Stable amd64 4757.2.5
+Target unolock-backup-target:dev-20261218-4be234ea
+Image ID sha256:7af72d8fc0038913816baf48bc28e4baba15a6bd4e368133be59c704a86b9551
+Disk 20 GiB
