@@ -2,7 +2,15 @@
 
 **Internal build 2.0.34.20261211** contains UnoLock Federated Node 2.0.34 on Flatcar 4757.2.4 for x86-64. It is checksum-only. The first public signed release is pending. [Release notes](builds/2.0.34.20261211/RELEASE-NOTES.md) · [Checksum manifest](builds/2.0.34.20261211/SHA256SUMS)
 
-If you clone this private repository, run `git lfs pull` from the checkout to retrieve the binaries.
+If you clone this repository, run `git lfs pull` from the checkout to retrieve the binaries.
+
+## Reflash boot USB update for FAT32
+
+[Download the Reflash ISO](https://github.com/TechSologic/unolock-downloads/raw/main/builds/reflash/20261217-7bf4397/reflash-amd64.hybrid.iso) · [SHA-256](builds/reflash/20261217-7bf4397/reflash-amd64.hybrid.iso.sha256) · [Build files](builds/reflash/20261217-7bf4397/) · [Source commit](https://github.com/TechSologic/reflash/commit/7bf4397c3ae6e84a690b28e14a0fcdfc58697670)
+
+This **unsigned development build** adds FAT32 appliance drive support. Keep your existing appliance files. Verify the ISO checksum and [write the ISO in DD mode](https://github.com/TechSologic/reflash/blob/7bf4397c3ae6e84a690b28e14a0fcdfc58697670/README.md#create-a-bootable-usb) to a spare **boot USB**. This erases the selected stick. Disconnect the appliance drive before flashing.
+
+FAT32 limits each file to less than 4 GiB. The UnoLock virtual disk starts small on the drive and grows as the guest writes. Use NTFS or ext4 if the disk file may reach 4 GiB.
 
 ## Virtual machines
 
